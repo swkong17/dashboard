@@ -67,9 +67,24 @@ router.route('/login')
             console.error('로그인 실패');
             return res.render('login_res', {error: true, msg: '아이디 또는 비밀번호가 일치하지 않습니다.'});
         }
+        //로그인 성공
+        let name = rows[0].name;
+        //세션
+         req.session.user = {userid, name};
+         return res.render('login_res', {error: false, name: name});
      } catch(err) {
         console.error('select 쿼리 실행 오류 발생:', err);
         return res.status(400).send('쿼리 실행 오류');
      }
+});
+router.route('/info')
+.get((req,res) => {
+   //세션 확인
+   const userid = req.session.userid;
+   const name = req.session.name;
+   if(!userid || !name) {
+      return res.status(400).send('로그인 후 이용 가능합니다.');
+   }
+   return res.status(200).send(`사용자 정보: ${userid}, ${name}`);
 });
 module.exports = router;
