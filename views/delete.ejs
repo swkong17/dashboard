@@ -1,17 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>글삭제</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <h1>글삭제</h1>
-    
-    <form name="deleteForm" method="post" >
-    <p>정말로 이 글을 삭제하시겠습니까?</p>
-    <button type="submit">삭제</button>
-    <button type="button" onclick="history.back()">취소</button> 
-    </form>
+    <%- include('partials/header') %>
+    <main class="page-shell">
+        <section class="result-card">
+            <h1>게시글 삭제</h1>
+            <p>정말로 이 게시글을 삭제하시겠습니까?</p>
+            <div class="page-actions">
+                <form name="deleteForm" method="post" action="?page=<%=page%>&amp;q=<%=encodeURIComponent(q)%>&amp;sort=<%=sort%><% if (fromLiked) { %>&amp;from=liked<% } %>">
+                    <button class="button--primary" type="submit" onclick="return confirm('정말로 삭제하시겠습니까?')">삭제</button>
+                </form>
+                <a class="button" href="/board/view/<%=id%>?page=<%=page%>&amp;q=<%=encodeURIComponent(q)%>&amp;sort=<%=sort%><% if (fromLiked) { %>&amp;from=liked<% } %>">취소</a>
+            </div>
+        </section>
+    </main>
+    <%- include('partials/footer') %>
 </body>
 </html>

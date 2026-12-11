@@ -4,27 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>글수정</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <h1>글수정</h1>
-    <form name="write" action="" method="post">
-        <table>
-            <tr>
-                <td>작성자</td>
-                <td><input type="text" name="userid" value="<%= row.userid %>" readonly required></td>
-            </tr>
-            <tr>
-                <td>제목</td>
-                <td><input type="text" name="title" value="<%= row.title %>" placeholder="제목 입력" required></td>
-            </tr>
-            <tr>
-                <td>내용</td>
-                <td><textarea name="content" placeholder="내용 입력" required><%= row.content %></textarea></td>
-            </tr>
-            <tr>
-                <td colspan="2"><input type="reset" value="취소" onclick="history.back()"><input type="submit" value="등록"></td>
-            </tr>
-        </table>
-    </form>
+    <%- include('partials/header') %>
+    <main class="page-shell">
+        <div class="page-heading">
+            <h1>글 수정</h1>
+        </div>
+        <form name="write" action="?page=<%=page%>&amp;q=<%=encodeURIComponent(q)%>&amp;sort=<%=sort%><% if (fromLiked) { %>&amp;from=liked<% } %>" method="post">
+            <table class="form-table">
+                <tr>
+                    <td><label for="edit-title">제목</label></td>
+                    <td><input id="edit-title" type="text" name="title" value="<%= row.title %>" placeholder="제목 입력" required></td>
+                </tr>
+                <tr>
+                    <td><label for="edit-content">내용</label></td>
+                    <td><textarea id="edit-content" name="content" placeholder="내용 입력" required><%= row.content %></textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="2">
+                        <a class="button" href="/board/view/<%=row.id%>?page=<%=page%>&amp;q=<%=encodeURIComponent(q)%>&amp;sort=<%=sort%><% if (fromLiked) { %>&amp;from=liked<% } %>">취소</a>
+                        <input type="submit" value="저장">
+                    </td>
+                </tr>
+            </table>
+        </form>
+    </main>
+    <%- include('partials/footer') %>
 </body>
 </html>

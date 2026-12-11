@@ -3,44 +3,102 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>글보기</title>
+    <title><%= row.title %> - 게시판</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <h1>글보기</h1>
-    <table>
-        <tr>
-            <td>작성자:</td>
-            <td><%= row.userid %></td>
-        </tr>
+    <%- include('partials/header') %>
+    <main class="page-shell">
+        <article class="article">
+            <h1 class="article-title"><%= row.title %></h1>
+            <div class="article-meta">
+                <span>작성자 <%= row.userid %></span>
+                <span>작성일 <%= row.regdate %></span>
+                <span>조회수 <%= row.viewcount %></span>
+            </div>
+            <div class="article-tools">
+                <div class="font-controls" aria-label="본문 글자 크기 조정">
+                    <button type="button" data-font-size="decrease" aria-label="글자 크기 축소">A-</button>
+                    <button type="button" data-font-size="reset" aria-label="기본 글자 크기">A</button>
+                    <button type="button" data-font-size="increase" aria-label="글자 크기 확대">A+</button>
+                </div>
+                <div class="copy-control">
+                    <button class="copy-link-button" type="button" data-copy-url>링크 복사</button>
+                    <span class="copy-feedback" data-copy-feedback aria-live="polite"></span>
+                </div>
+            </div>
+            <div class="article-content" data-article-content><%= row.content %></div>
 
-        <tr>
-            <td>작성일:</td>
-            <td><%= row.regdate %></td>
-        </tr>
+            <section class="post-like-section" aria-label="게시글 좋아요">
+                <button class="like-button <%= postLiked ? 'is-liked' : '' %>" type="button"
+                        data-like-url="/board/view/<%=row.id%>/like" aria-pressed="<%=postLiked%>">
+                    <span class="like-heart" aria-hidden="true"><%=postLiked ? '♥' : '♡'%></span>
+                    <span>좋아요</span>
+                    <span class="like-count" data-like-count><%=postLikeCount%></span>
+                </button>
+                <span class="like-feedback" data-like-feedback aria-live="polite"></span>
+            </section>
 
-        <tr>
-            <td>조회수:</td>
-            <td><%= row.viewcount %></td>
-        </tr>
+            <section class="comments-section" id="comments">
+                <div class="comments-heading">
+                    <h2>댓글</h2>
+                    <span><%=commentCount%>개</span>
+                </div>
+                <% if (comments.length === 0) { %>
+                    <p class="empty-state comments-empty">첫 댓글을 남겨보세요.</p>
+                <% } else { %>
+                    <div class="comment-list">
+                        <% for (const comment of comments) { %>
+                            <article class="comment-item">
+                                <div class="comment-heading">
+                                    <div>
+                                        <strong><%=comment.username%></strong>
+                                        <span class="comment-date"><%=comment.regdate%></span>
+                                        <% if (comment.updated_at) { %><span class="comment-edited">수정됨</span><% } %>
+                                    </div>
+                                    <% if (comment.userid === user.userid) { %>
+                                        <a class="comment-edit-link" href="/board/view/<%=row.id%>/comments/<%=comment.id%>/edit?page=<%=page%>&amp;q=<%=encodeURIComponent(q)%>&amp;sort=<%=sort%><% if (fromLiked) { %>&amp;from=liked<% } %>">수정</a>
+                                    <% } %>
+                                </div>
+                                <p class="comment-content"><%=comment.content%></p>
+                                <div class="comment-actions">
+                                    <button class="comment-like-button like-button <%= comment.liked_by_me ? 'is-liked' : '' %>"
+                                            type="button" data-like-url="/board/comments/<%=comment.id%>/like"
+                                            aria-pressed="<%=Boolean(comment.liked_by_me)%>">
+                                    <span class="like-heart" aria-hidden="true"><%=comment.liked_by_me ? '♥' : '♡'%></span>
+                                        <span class="like-count" data-like-count><%=comment.like_count%></span>
+                                    </button>
+                                    <span class="like-feedback" data-like-feedback aria-live="polite"></span>
+                                </div>
+                            </article>
+                        <% } %>
+                    </div>
+                <% } %>
 
-        <tr>
-            <td>내용:</td>
-            <td><%- row.content %></td>
-        </tr>
-    </table>
+                <form class="comment-form" action="/board/view/<%=row.id%>/comments?page=<%=page%>&amp;q=<%=encodeURIComponent(q)%>&amp;sort=<%=sort%><% if (fromLiked) { %>&amp;from=liked<% } %>" method="post">
+                    <label for="comment-content">댓글 작성</label>
+                    <div class="comment-compose">
+                        <textarea id="comment-content" name="content" data-emoji-input maxlength="5000"
+                                  placeholder="따뜻한 댓글을 남겨주세요." required></textarea>
+                        <%- include('partials/emoji-picker') %>
+                    </div>
+                    <div class="comment-submit-row">
+                        <span class="comment-author">작성자 <%=user.name%></span>
+                        <button class="button button--primary" type="submit">댓글 등록</button>
+                    </div>
+                </form>
+            </section>
 
-    <table>
-        <tr>
-            <td><a href="/board/edit/<%=row.id%>">[수정]</a></td>
-            <td><a href="/board/delete/<%=row.id%>">[삭제]</a></td>
-        </tr>
-
-        <tr>
-            <td colspan="2">
-                <a href="/board/list">글목록</a>
-            </td>
-        </tr>
-    </table>
-
+            <div class="page-actions article-actions">
+                <% if (isOwner) { %>
+                    <a class="button" href="/board/edit/<%=row.id%>?page=<%=page%>&amp;q=<%=encodeURIComponent(q)%>&amp;sort=<%=sort%><% if (fromLiked) { %>&amp;from=liked<% } %>">수정</a>
+                    <a class="button" href="/board/delete/<%=row.id%>?page=<%=page%>&amp;q=<%=encodeURIComponent(q)%>&amp;sort=<%=sort%><% if (fromLiked) { %>&amp;from=liked<% } %>">삭제</a>
+                <% } %>
+                <a class="button button--primary" href="<%= listUrl %>">목록</a>
+            </div>
+        </article>
+    </main>
+    <%- include('partials/footer') %>
+    <script src="/js/community.js" defer></script>
 </body>
 </html>

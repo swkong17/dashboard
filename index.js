@@ -11,10 +11,6 @@ const app = express();
 // 포트 설정
 const PORT = Number(process.env.PORT) || 3000;
 
-app.get('/', (req,res) => {
-    res.status(200);
-    res.send('myWebBoard');
-});
 // 뷰 엔진 설정
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -29,13 +25,19 @@ app.use(express.urlencoded({extended:true})); // application/x-www-form-urlencod
 //세션 설정
 const session = require('express-session');
 app.use(session({
-    secret: crypto.randomBytes(32).toString('hex'), // 세션 암호화 키
+    secret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'), // 세션 암호화 키
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
     cookie: {
-        maxAge: 1000 * 60 * 60 * 24 // 1일
+        maxAge: 1000 * 60 * 60 * 24, // 1일
+        httpOnly: true,
+        sameSite: 'lax'
     }
 }));
+
+app.get('/', (req, res) => {
+    return res.redirect(req.session.user ? '/board/list' : '/users/login');
+});
 
 //라우터 미들웨어 등록
 app.use('/users', require('./routes/userRoutes'));

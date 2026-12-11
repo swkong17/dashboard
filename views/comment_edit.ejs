@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>댓글 수정 - 게시판</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/header') %>
+    <main class="page-shell">
+        <div class="page-heading">
+            <h1>댓글 수정</h1>
+        </div>
+        <form class="comment-form" name="commentEdit" action="/board/view/<%=postId%>/comments/<%=comment.id%>/edit?page=<%=page%>&amp;q=<%=encodeURIComponent(q)%>&amp;sort=<%=sort%><% if (fromLiked) { %>&amp;from=liked<% } %>" method="post">
+            <label for="comment-edit-content">댓글 내용</label>
+            <div class="comment-compose">
+                <textarea id="comment-edit-content" name="content" data-emoji-input maxlength="5000" required><%=comment.content%></textarea>
+                <%- include('partials/emoji-picker') %>
+            </div>
+            <div class="comment-submit-row">
+                <span class="comment-author"><%=comment.username%></span>
+                <div class="page-actions">
+                    <a class="button" href="<%=detailUrl%>">취소</a>
+                    <button class="button button--primary" type="submit">수정 완료</button>
+                </div>
+            </div>
+        </form>
+    </main>
+    <%- include('partials/footer') %>
+    <script src="/js/community.js" defer></script>
+</body>
+</html>

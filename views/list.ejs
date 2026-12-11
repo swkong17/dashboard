@@ -1,51 +1,95 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>게시판</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <h1>게시판</h1>
-    <table>
-        <thead>
-            <tr>
-                <th>번호</th>
-                <th>제목</th>
-                <th>작성자</th>
-                <th>작성일</th>
-                <th>조회수</th>
-            </tr>
-        </thead>
-        <tbody>
-            <% for (const row of rows) { %>
+    <%- include('partials/header') %>
+    <main class="page-shell">
+        <div class="page-heading">
+            <h1><%= likedOnly ? '내가 좋아요한 글' : '게시판' %></h1>
+            <p class="page-description">
+                <% if (likedOnly) { %>
+                    내가 좋아요를 누른 게시글을 모아볼 수 있습니다.
+                <% } else { %>
+                    <%= user.name %>님, 반갑습니다. 자유롭게 이야기를 나눠 보세요.
+                <% } %>
+            </p>
+        </div>
+        <div class="board-toolbar board-toolbar--community">
+            <form class="search-form" action="<%= listPath %>" method="get">
+                <input id="q" type="search" name="q" value="<%= q %>" placeholder="게시글 검색" aria-label="게시글 검색">
+                <input type="hidden" name="sort" value="<%= sort %>">
+                <button type="submit">검색</button>
+            </form>
+            <div class="board-toolbar__actions">
+                <form class="sort-form" action="<%= listPath %>" method="get">
+                    <% if (q) { %><input type="hidden" name="q" value="<%= q %>"><% } %>
+                    <label class="visually-hidden" for="post-sort">게시글 정렬</label>
+                    <select id="post-sort" name="sort">
+                        <option value="latest" <%= sort === 'latest' ? 'selected' : '' %>>최신순</option>
+                        <option value="views" <%= sort === 'views' ? 'selected' : '' %>>조회수순</option>
+                        <option value="comments" <%= sort === 'comments' ? 'selected' : '' %>>댓글순</option>
+                        <option value="likes" <%= sort === 'likes' ? 'selected' : '' %>>좋아요순</option>
+                    </select>
+                </form>
+                <% if (!likedOnly) { %>
+                    <a class="button" href="/board/liked">내가 좋아요한 글</a>
+                    <a class="button button--primary" href="/board/write">글쓰기</a>
+                <% } else { %>
+                    <a class="button" href="/board/list">게시판으로</a>
+                <% } %>
+            </div>
+        </div>
+        <table class="post-list">
+            <thead>
                 <tr>
-                    <td><%= row.id %></td>
-                    <td><a href="/board/view/<%= row.id %>"><%= row.title %></a></td>
-                    <td><%= row.userid %></td>
-                    <td><%= row.regdate %></td>
-                    <td><%= row.viewcount %></td>
+                    <th>번호</th>
+                    <th>제목</th>
+                    <th>작성자</th>
+                    <th>작성일</th>
+                    <th>조회수</th>
+                    <th>댓글</th>
+                    <th>좋아요</th>
                 </tr>
-            <% } %>
-        </tbody>
-    </table>
-    <% const prev = Number(page) - 1; %>
-    <% const next = Number(page) + 1; %>
-    <table>
-        <tr>
-            <td width="33%">
-                <% if(prev>=0) { %>
-                    <a href="/board/list/<%=prev%>">이전</a>
+            </thead>
+            <tbody>
+                <% for (const row of rows) { %>
+                    <tr>
+                        <td><%= row.id %></td>
+                        <td><a class="post-title-link" href="/board/view/<%= row.id %>?page=<%= page %>&amp;q=<%= encodeURIComponent(q) %>&amp;sort=<%= sort %><% if (likedOnly) { %>&amp;from=liked<% } %>"><%= row.title %></a></td>
+                        <td><%= row.userid %></td>
+                        <td><%= row.regdate %></td>
+                        <td><%= row.viewcount %></td>
+                        <td><%= row.comment_count %></td>
+                        <td><%= row.like_count %></td>
+                    </tr>
                 <% } %>
-            </td>
-            
-            <td width="33%">
-                <% if(next<totalPage) { %>
-                    <a href="/board/list/<%=next%>">다음</a>
-                <% } %>
-            </td>
-     
-        </tr>
+            </tbody>
         </table>
+        <% if (rows.length === 0) { %>
+            <p class="empty-state"><%= likedOnly ? '아직 좋아요한 게시글이 없습니다.' : '아직 등록된 게시글이 없습니다.' %></p>
+        <% } %>
+        <% const prev = Number(page) - 1; %>
+        <% const next = Number(page) + 1; %>
+        <nav class="pagination" aria-label="게시글 페이지">
+            <% if(prev>=0) { %>
+                <a class="button" href="<%= listPath %>?page=<%=prev%>&amp;q=<%= encodeURIComponent(q) %>&amp;sort=<%=sort%>">이전</a>
+            <% } %>
+            <% if(next<totalPage) { %>
+                <a class="button" href="<%= listPath %>?page=<%=next%>&amp;q=<%= encodeURIComponent(q) %>&amp;sort=<%=sort%>">다음</a>
+            <% } %>
+        </nav>
+        <div class="page-actions">
+            <form action="/users/logout" method="post">
+                <button type="submit">로그아웃</button>
+            </form>
+        </div>
+    </main>
+    <%- include('partials/footer') %>
+    <script src="/js/community.js" defer></script>
 </body>
 </html>

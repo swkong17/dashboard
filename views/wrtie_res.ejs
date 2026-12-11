@@ -2,17 +2,24 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=<device-width>, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>글쓰기</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <h1>글쓰기</h1>
-    <% if(error) { %>
-        <p>글등록 오류입니다   </p>
-        <button onclick="history.go(-1);">이전으로</button>
-    <%} else { %>
-        <p>글쓰기가 성공적으로 완료되었습니다!</p>
-        <button onclick="location.href='/board/list'">글목록</button>
-    <% } %>
+    <%- include('partials/header') %>
+    <main class="page-shell">
+        <section class="result-card">
+            <h1>글쓰기</h1>
+            <% if(error) { %>
+                <p class="alert">글 등록 중 오류가 발생했습니다.</p>
+                <button class="button" onclick="history.go(-1);">이전으로</button>
+            <%} else { %>
+                <p class="success-message">글쓰기가 성공적으로 완료되었습니다.</p>
+                <button class="button button--primary" onclick="location.href='/board/list'">글목록</button>
+            <% } %>
+        </section>
+    </main>
+    <%- include('partials/footer') %>
 </body>
 </html>

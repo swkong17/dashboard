@@ -10,6 +10,7 @@ const dbConfig = {
     user: process.env.DBUSER,
     password: process.env.DBPASSWD,
     database: process.env.DBDATABASE,
+    charset: 'utf8mb4',
     connectionLimit: 5
 };
 
